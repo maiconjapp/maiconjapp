@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────────────────────────
+# Netlify configuration — Limpeza de Sofá Petrópolis
+# ─────────────────────────────────────────────────────────────────
+
+[build]
+  publish = "."          # pasta raiz (site estático de 1 arquivo)
+
+# ── Redirects / URL Optimization ─────────────────────────────────
+
+# 1. Força HTTPS (HTTP → HTTPS)
+[[redirects]]
+  from   = "http://limpezadesofapetropolis.com.br/*"
+  to     = "https://limpezadesofapetropolis.com.br/:splat"
+  status = 301
+  force  = true
+
+# 2. www → sem www (canonical sem www)
+[[redirects]]
+  from   = "https://www.limpezadesofapetropolis.com.br/*"
+  to     = "https://limpezadesofapetropolis.com.br/:splat"
+  status = 301
+  force  = true
+
+# 3. Pretty URLs — remove .html da URL
+#    /index.html → /
+[[redirects]]
+  from   = "/index.html"
+  to     = "/"
+  status = 301
+
+# 4. Trailing slash — remove barra final
+[[redirects]]
+  from   = "/:path/"
+  to     = "/:path"
+  status = 301
+
+# ── Headers de cache e segurança ─────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-XSS-Protection       = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    # HTML nunca cacheado — sempre atualizado
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"   # 1 dia
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# ── Página de erro 404 ────────────────────────────────────────────
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200           # SPA fallback (serve o site para qualquer rota)
